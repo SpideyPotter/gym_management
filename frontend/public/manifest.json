@@ -1,0 +1,19 @@
+{
+  "short_name": "GymPulse",
+  "name": "GymPulse by GymPro",
+  "description": "Live gym traffic, streaks, and smart check-in for members.",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#534ab7",
+  "background_color": "#fafafa"
+}

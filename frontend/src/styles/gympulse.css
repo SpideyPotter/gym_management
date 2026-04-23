@@ -1,0 +1,389 @@
+/* GymPulse — mobile-first tokens + layout (matches gym_pulse_app.html) */
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --color-background-primary: #fafafa;
+  --color-background-secondary: #f2f2f7;
+  --color-border-tertiary: #e5e5ea;
+  --color-text-primary: #1c1c1e;
+  --color-text-secondary: #636366;
+  --color-text-tertiary: #aeaeb2;
+  --border-radius-md: 10px;
+  --border-radius-lg: 14px;
+  --gp-purple: #534ab7;
+  --gp-purple-light: #eeedfe;
+  --gp-teal: #1d9e75;
+}
+
+.gp-app {
+  font-family: var(--font-sans);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 0 12px;
+  min-height: calc(100vh - 56px);
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+}
+
+.gp-tab-bar {
+  display: flex;
+  position: sticky;
+  top: 0;
+  background: var(--color-background-primary);
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  z-index: 10;
+}
+
+.gp-tab-btn {
+  flex: 1;
+  padding: 12px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition: color 0.15s;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 2px solid transparent;
+}
+
+.gp-tab-btn.gp-active {
+  color: var(--color-text-primary);
+  border-bottom: 2px solid var(--color-text-primary);
+}
+
+.gp-section {
+  display: none;
+  padding: 16px;
+}
+
+.gp-section.gp-visible {
+  display: block;
+}
+
+.gp-metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.gp-metric-card {
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  padding: 14px;
+}
+
+.gp-metric-label {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+
+.gp-metric-value {
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--color-text-primary);
+  line-height: 1;
+}
+
+.gp-metric-sub {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-top: 4px;
+}
+
+.gp-metric-up { color: #3b6d11; }
+.gp-metric-down { color: #a32d2d; }
+
+.gp-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.gp-card-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+  margin-bottom: 12px;
+}
+
+.gp-muscle-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.gp-muscle-chip {
+  padding: 10px 6px;
+  border-radius: var(--border-radius-md);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1.5px solid transparent;
+}
+
+.gp-muscle-chip.gp-hot { background: #faece7; color: #993c1d; border-color: #f0997b; }
+.gp-muscle-chip.gp-warm { background: #faeeda; color: #854f0b; border-color: #fac775; }
+.gp-muscle-chip.gp-cool { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.gp-muscle-chip.gp-selected { border-color: #534ab7; background: #eeedfe; color: #3c3489; }
+
+.gp-muscle-count { font-size: 16px; font-weight: 500; display: block; margin-bottom: 2px; }
+
+.gp-bar-wrap { margin-bottom: 10px; }
+.gp-bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+.gp-bar-track { background: var(--color-background-secondary); border-radius: 3px; height: 8px; overflow: hidden; }
+.gp-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+.gp-streak-row { display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap; }
+.gp-streak-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 500;
+}
+.gp-streak-dot.gp-done { background: #eeedfe; color: #3c3489; }
+.gp-streak-dot.gp-today { background: #534ab7; color: #eeedfe; }
+.gp-streak-dot.gp-miss { background: var(--color-background-secondary); color: var(--color-text-tertiary); }
+
+.gp-alert-box {
+  background: #e1f5ee;
+  border: 0.5px solid #5dcaa5;
+  border-radius: var(--border-radius-md);
+  padding: 12px;
+  font-size: 13px;
+  color: #085041;
+  margin-bottom: 12px;
+}
+
+.gp-peak-chip {
+  display: inline-block;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin: 2px;
+  background: var(--color-background-secondary);
+  color: var(--color-text-secondary);
+  border: none;
+  cursor: pointer;
+}
+
+.gp-peak-chip.gp-peak { background: #fcebeb; color: #a32d2d; }
+.gp-peak-chip.gp-low { background: #eaf3de; color: #3b6d11; }
+
+.gp-section-head { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.gp-section-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 16px; }
+
+.gp-device-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--color-background-secondary);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-bottom: 16px;
+  width: fit-content;
+}
+
+.gp-device-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1d9e75;
+  animation: gp-pulse 2s infinite;
+}
+
+@keyframes gp-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.gp-checkin-btn {
+  width: 100%;
+  padding: 14px;
+  background: #534ab7;
+  color: #eeedfe;
+  border: none;
+  border-radius: var(--border-radius-md);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: opacity 0.15s;
+}
+
+.gp-checkin-btn:hover:not(:disabled) { opacity: 0.88; }
+.gp-checkin-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.gp-people-live { font-size: 56px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+
+.gp-live-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+.gp-live-dot { width: 7px; height: 7px; background: #1d9e75; border-radius: 50%; animation: gp-pulse 2s infinite; }
+
+.gp-trend-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+.gp-trend-row:last-child { border-bottom: none; }
+
+.gp-trend-muscle { font-size: 14px; color: var(--color-text-primary); }
+.gp-trend-pct { font-size: 13px; color: var(--color-text-secondary); }
+
+.gp-hour-bars { display: flex; align-items: flex-end; gap: 3px; height: 60px; margin-top: 8px; }
+.gp-h-bar {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  min-height: 4px;
+  transition: background 0.3s;
+}
+
+.gp-h-bar.gp-past { background: var(--color-border-tertiary); }
+.gp-h-bar.gp-current { background: #534ab7; }
+.gp-h-bar.gp-future { background: #cecbf6; }
+.gp-h-bar.gp-peak-hour,
+.gp-h-bar.gp-future.gp-peak-hour { background: #d85a30 !important; }
+
+.gp-hour-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--color-text-tertiary);
+  margin-top: 4px;
+}
+
+.gp-suggest-box {
+  background: #eeedfe;
+  border: 0.5px solid #afa9ec;
+  border-radius: var(--border-radius-md);
+  padding: 12px;
+  font-size: 13px;
+  color: #3c3489;
+  margin-top: 12px;
+}
+
+/* Member mobile shell — bottom nav */
+.member-app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-background-primary);
+}
+
+.member-app-main {
+  flex: 1;
+  padding-bottom: 56px;
+  overflow: auto;
+}
+
+.member-bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 56px;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  background: #fff;
+  border-top: 0.5px solid var(--color-border-tertiary);
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.member-bottom-nav a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+  text-decoration: none;
+}
+
+.member-bottom-nav a.gp-nav-active {
+  color: var(--gp-purple);
+}
+
+.member-bottom-nav .gp-nav-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Center member pages to match GymPulse home column */
+.member-page-wrap {
+  max-width: 480px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 16px 16px 24px;
+  box-sizing: border-box;
+}
+
+/* Locker access (TOTP-style, 30s) */
+.gp-locker-card {
+  margin-top: 4px;
+}
+.gp-locker-hint {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+.gp-locker-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.gp-locker-timer {
+  flex-shrink: 0;
+}
+.gp-locker-sec {
+  user-select: none;
+}
+.gp-locker-code {
+  display: flex;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.gp-locker-digit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 48px;
+  background: var(--color-background-secondary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+.gp-locker-sub {
+  font-size: 12px;
+  color: var(--color-text-tertiary);
+  margin-top: 12px;
+  margin-bottom: 0;
+}

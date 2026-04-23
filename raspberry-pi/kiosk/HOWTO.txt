@@ -1,0 +1,23 @@
+Run on this Mac (dev)
+---------------------
+1. Start backend:  cd backend && npm run dev   (default http://localhost:5001)
+2. Provision console key (admin JWT):  POST /api/admin/gyms/1/console-key
+3. Serve the kiosk folder over HTTP (browsers block file:// for fetch to another port):
+
+   cd raspberry-pi/kiosk
+   python3 -m http.server 8080
+
+4. Open:  http://localhost:8080
+5. Setup screen: Base URL = http://localhost:5001 , Gym ID = 1 , paste console secret → Save & connect
+6. The lower “GymPulse” block refreshes every 15s from GET /gym-console/pulse (live count, capacity, muscle mix, hourly traffic) — same data model as the member app, no manual headcount entry.
+
+Raspberry Pi (production-ish)
+-----------------------------
+- Copy the whole `raspberry-pi/kiosk` folder to the Pi.
+- Same HTTP server, or nginx pointing at this directory.
+- Set base URL to your LAN API, e.g. http://192.168.1.10:5001
+- Chromium kiosk:
+
+  chromium-browser --kiosk http://127.0.0.1:8080
+
+Secrets stay in browser localStorage on that device only.

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Gym check-in</title>
+  <link rel="stylesheet" href="kiosk.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <span class="brand">Gym check-in</span>
+      <button type="button" class="btn-text" id="btn-settings" hidden>Settings</button>
+    </header>
+
+    <p class="banner err" id="banner-err" hidden></p>
+    <p class="banner ok" id="banner-ok" hidden></p>
+
+    <!-- First-time / settings -->
+    <section class="panel" id="panel-setup">
+      <h1>Console setup</h1>
+      <p class="hint">Use the key from admin: <code>POST /api/admin/gyms/:id/console-key</code></p>
+      <label class="field">
+        <span>API base (no trailing slash)</span>
+        <input type="url" id="setup-base" placeholder="http://192.168.1.10:5001" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span>Gym ID</span>
+        <input type="number" id="setup-gym-id" min="1" step="1" placeholder="1" />
+      </label>
+      <label class="field">
+        <span>Console secret</span>
+        <input type="password" id="setup-secret" placeholder="gpc_…" autocomplete="off" />
+      </label>
+      <button type="button" class="btn primary block" id="btn-setup-save">Save &amp; connect</button>
+    </section>
+
+    <!-- Main kiosk -->
+    <section class="panel" id="panel-main" hidden>
+      <div class="step">
+        <label class="field">
+          <span>Member email</span>
+          <input type="email" id="email" inputmode="email" autocomplete="email" autocapitalize="off" />
+        </label>
+        <button type="button" class="btn primary block" id="btn-lookup">Look up</button>
+      </div>
+
+      <div class="card" id="member-card" hidden>
+        <p class="greet" id="greet-line"></p>
+        <div id="totp-wrap" hidden>
+          <label class="field">
+            <span>6-digit code (authenticator)</span>
+            <input type="text" id="totp" inputmode="numeric" pattern="[0-9]*" maxlength="8" autocomplete="one-time-code" />
+          </label>
+        </div>
+        <p class="hint" id="totp-hint" hidden>This member must enable TOTP in the mobile app before using this console.</p>
+
+        <p class="subhead">Today’s focus</p>
+        <div class="chips" id="muscle-chips"></div>
+
+        <button type="button" class="btn primary block" id="btn-checkin" disabled>Check in</button>
+        <button type="button" class="btn ghost block" id="btn-reset">Another member</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="step pulse-section">
+        <p class="subhead">GymPulse — live from database</p>
+        <p class="pulse-meta" id="pulse-updated">Updating…</p>
+        <div class="pulse-hero" id="pulse-hero">
+          <div class="pulse-live" id="pulse-live">—</div>
+          <div class="pulse-cap" id="pulse-cap"></div>
+        </div>
+        <div class="pulse-bar-outer"><div class="pulse-bar-inner" id="pulse-bar"></div></div>
+        <p class="pulse-delta" id="pulse-delta"></p>
+        <div class="pulse-muscles" id="pulse-muscles"></div>
+        <p class="subhead pulse-traffic-title">Today’s traffic (check-ins by hour)</p>
+        <div class="pulse-spark" id="pulse-spark" aria-hidden="true"></div>
+        <p class="pulse-peak" id="pulse-peak"></p>
+      </div>
+    </section>
+  </div>
+  <script src="kiosk.js"></script>
+</body>
+</html>

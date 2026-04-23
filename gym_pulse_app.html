@@ -1,0 +1,408 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .app { font-family: var(--font-sans); max-width: 480px; margin: 0 auto; padding: 0 0 80px; }
+  .tab-bar { display: flex; position: sticky; top: 0; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); z-index: 10; }
+  .tab-btn { flex: 1; padding: 12px 4px; font-size: 12px; font-weight: 500; border: none; background: none; color: var(--color-text-secondary); cursor: pointer; transition: color 0.15s; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 2px solid transparent; }
+  .tab-btn.active { color: var(--color-text-primary); border-bottom: 2px solid var(--color-text-primary); }
+  .section { display: none; padding: 16px; }
+  .section.active { display: block; }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .metric-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 14px; }
+  .metric-label { font-size: 11px; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+  .metric-value { font-size: 28px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+  .metric-sub { font-size: 12px; color: var(--color-text-tertiary); margin-top: 4px; }
+  .metric-up { color: #3B6D11; }
+  .metric-down { color: #A32D2D; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 16px; margin-bottom: 12px; }
+  .card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary); margin-bottom: 12px; }
+  .muscle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .muscle-chip { padding: 10px 6px; border-radius: var(--border-radius-md); text-align: center; font-size: 11px; font-weight: 500; cursor: pointer; transition: all 0.15s; border: 1.5px solid transparent; }
+  .muscle-chip.hot { background: #FAECE7; color: #993C1D; border-color: #F0997B; }
+  .muscle-chip.warm { background: #FAEEDA; color: #854F0B; border-color: #FAC775; }
+  .muscle-chip.cool { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .muscle-chip.selected { border-color: #534AB7; background: #EEEDFE; color: #3C3489; }
+  .muscle-count { font-size: 16px; font-weight: 500; display: block; margin-bottom: 2px; }
+  .bar-wrap { margin-bottom: 10px; }
+  .bar-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .bar-track { background: var(--color-background-secondary); border-radius: 3px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+  .streak-row { display: flex; gap: 6px; margin: 8px 0; }
+  .streak-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; }
+  .streak-dot.done { background: #EEEDFE; color: #3C3489; }
+  .streak-dot.today { background: #534AB7; color: #EEEDFE; }
+  .streak-dot.miss { background: var(--color-background-secondary); color: var(--color-text-tertiary); }
+  .alert-box { background: #E1F5EE; border: 0.5px solid #5DCAA5; border-radius: var(--border-radius-md); padding: 12px; font-size: 13px; color: #085041; margin-bottom: 12px; }
+  .peak-chip { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 20px; margin: 2px; background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .peak-chip.peak { background: #FCEBEB; color: #A32D2D; }
+  .peak-chip.low { background: #EAF3DE; color: #3B6D11; }
+  .section-head { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .section-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 16px; }
+  .device-pill { display: flex; align-items: center; gap: 8px; background: var(--color-background-secondary); border-radius: 20px; padding: 6px 12px; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 16px; width: fit-content; }
+  .device-dot { width: 7px; height: 7px; border-radius: 50%; background: #1D9E75; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .checkin-btn { width: 100%; padding: 14px; background: #534AB7; color: #EEEDFE; border: none; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 16px; transition: opacity 0.15s; }
+  .checkin-btn:hover { opacity: 0.88; }
+  .checkin-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .people-live { font-size: 56px; font-weight: 500; color: var(--color-text-primary); line-height: 1; }
+  .live-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 6px; }
+  .live-dot { width: 7px; height: 7px; background: #1D9E75; border-radius: 50%; animation: pulse 2s infinite; }
+  .trend-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .trend-row:last-child { border-bottom: none; }
+  .trend-muscle { font-size: 14px; color: var(--color-text-primary); }
+  .trend-pct { font-size: 13px; color: var(--color-text-secondary); }
+  .hour-bars { display: flex; align-items: flex-end; gap: 3px; height: 60px; margin-top: 8px; }
+  .h-bar { flex: 1; border-radius: 2px 2px 0 0; min-height: 4px; transition: background 0.3s; }
+  .h-bar.current { background: #534AB7; }
+  .h-bar.past { background: var(--color-border-tertiary); }
+  .h-bar.future { background: #CECBF6; }
+  .h-bar.peak-hour { background: #D85A30; }
+  .hour-labels { display: flex; justify-content: space-between; font-size: 9px; color: var(--color-text-tertiary); margin-top: 4px; }
+  .suggest-box { background: #EEEDFE; border: 0.5px solid #AFA9EC; border-radius: var(--border-radius-md); padding: 12px; font-size: 13px; color: #3C3489; margin-top: 12px; }
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">GymPulse — gym traffic and attendance dashboard for private gyms with streak tracking</h2>
+
+<div class="app">
+  <div style="padding:16px 16px 0; display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <div style="font-size:20px;font-weight:500;color:var(--color-text-primary)">GymPulse</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">Iron Arena · Saturday</div>
+    </div>
+    <div class="device-pill"><span class="device-dot"></span>ESP32 online</div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('checkin')">Check In</button>
+    <button class="tab-btn" onclick="switchTab('trends')">Trends</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="section active">
+    <div style="padding: 16px 0 10px;">
+      <div class="live-label"><span class="live-dot"></span>Live — updated just now</div>
+      <div class="people-live" id="live-count">23</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:4px;">people in gym right now <span class="metric-up">▲ 4 vs last hour</span></div>
+    </div>
+
+    <div class="card" style="margin-top:4px;">
+      <div class="card-title">Today's hourly traffic</div>
+      <div class="hour-bars" id="hour-bars"></div>
+      <div class="hour-labels">
+        <span>6am</span><span>9am</span><span>12pm</span><span>3pm</span><span>6pm</span><span>9pm</span>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:1px;background:#534AB7;margin-right:4px;"></span><span style="font-size:11px;color:var(--color-text-secondary)">Now</span></span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:1px;background:#D85A30;margin-right:4px;"></span><span style="font-size:11px;color:var(--color-text-secondary)">Peak hours</span></span>
+        <span><span style="display:inline-block;width:8px;height:8px;border-radius:1px;background:#CECBF6;margin-right:4px;"></span><span style="font-size:11px;color:var(--color-text-secondary)">Forecast</span></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">What muscles are being hit now</div>
+      <div class="muscle-grid" id="muscle-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your streak</div>
+      <div style="font-size:28px;font-weight:500;color:var(--color-text-primary);margin-bottom:8px;">🔥 11 days</div>
+      <div class="streak-row" id="streak-dots"></div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:8px;">Come in today to keep your streak alive. You're in the top 8% this month.</div>
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Best time today</div>
+        <div class="metric-value">7 pm</div>
+        <div class="metric-sub">Fewest people</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Capacity</div>
+        <div class="metric-value">38%</div>
+        <div class="metric-sub">Max 60 people</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECK IN -->
+  <div id="tab-checkin" class="section">
+    <div class="section-head">Check in</div>
+    <div class="section-sub">Select your muscle focus for today's session.</div>
+
+    <div class="alert-box" id="checkin-alert">Looks good — only 23 people right now. Low wait for equipment.</div>
+
+    <div class="card">
+      <div class="card-title">What are you training?</div>
+      <div class="muscle-grid" id="checkin-muscles"></div>
+      <button class="checkin-btn" id="do-checkin" disabled onclick="doCheckin()">Select a muscle group to check in</button>
+    </div>
+
+    <div class="card" id="traffic-preview" style="display:none;">
+      <div class="card-title">Traffic for your session window</div>
+      <div id="preview-content"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Planning to go in next hour?</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;">See predicted traffic at your target time.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="peak-chip" onclick="showFuture(1)">In 1 hour</button>
+        <button class="peak-chip" onclick="showFuture(2)">In 2 hours</button>
+        <button class="peak-chip" onclick="showFuture(3)">In 3 hours</button>
+        <button class="peak-chip" onclick="showFuture(0)">Now</button>
+      </div>
+      <div id="future-traffic" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- TRENDS -->
+  <div id="tab-trends" class="section">
+    <div class="section-head">Trends</div>
+    <div class="section-sub">Weekly patterns for your gym.</div>
+
+    <div class="card">
+      <div class="card-title">Busiest days this week</div>
+      <div id="day-bars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Most popular muscle groups this week</div>
+      <div id="muscle-trend"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Your gym habits</div>
+      <div class="metric-grid" style="margin-bottom:0;">
+        <div class="metric-card">
+          <div class="metric-label">Avg session</div>
+          <div class="metric-value" style="font-size:22px;">58 min</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Fav muscle</div>
+          <div class="metric-value" style="font-size:22px;">Push</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Sessions/week</div>
+          <div class="metric-value" style="font-size:22px;">4.2</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Check-ins</div>
+          <div class="metric-value" style="font-size:22px;">37</div>
+          <div class="metric-sub">this month</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Peak hours this week</div>
+      <div style="margin-bottom:8px;"><span class="peak-chip peak">Mon 6–7pm · 54 people</span><span class="peak-chip peak">Fri 7–8am · 49 people</span><span class="peak-chip">Sat 10am · 38 people</span><span class="peak-chip low">Tue 2–4pm · 8 people</span><span class="peak-chip low">Sun morning · 6 people</span></div>
+      <div style="font-size:12px;color:var(--color-text-secondary);">Avoid Mon/Fri evenings. Best hidden window: Tuesday 2–4pm.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Member retention insight</div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>Active (3+ sessions/week)</span><span>62%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:62%;background:#534AB7;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>Occasional (1–2/week)</span><span>24%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:24%;background:#AFA9EC;"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>At-risk (&lt;1/week)</span><span>14%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:14%;background:#F0997B;"></div></div>
+      </div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:8px;">14 members haven't checked in for 10+ days. Streak nudges could recover them.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const muscles = [
+  {name:'Chest', icon:'◈', count:7},
+  {name:'Back', icon:'◉', count:5},
+  {name:'Legs', icon:'▲', count:4},
+  {name:'Shoulders', icon:'◆', count:3},
+  {name:'Arms', icon:'◇', count:2},
+  {name:'Core', icon:'○', count:2},
+];
+
+const hourData = [8,14,19,12,9,7,6,11,18,22,19,16,13,10,12,17,23,26,21,18,14,10,7,4];
+const currentHour = 17;
+const labels = ['6','7','8','9','10','11','12','1','2','3','4','5','6','7','8','9','10','11','12','1','2','3','4','5'];
+const startHour = 6;
+
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function buildHourBars() {
+  const el = document.getElementById('hour-bars');
+  el.innerHTML = '';
+  const max = Math.max(...hourData);
+  for (let i = 0; i < hourData.length; i++) {
+    const realHour = startHour + i;
+    const pct = Math.round((hourData[i] / max) * 100);
+    let cls = 'h-bar future';
+    if (realHour < currentHour) cls = 'h-bar past';
+    else if (realHour === currentHour) cls = 'h-bar current';
+    else if (hourData[i] >= 22) cls = 'h-bar peak-hour future';
+    const bar = document.createElement('div');
+    bar.className = cls;
+    bar.style.height = pct + '%';
+    bar.title = labels[i] + ': ~' + hourData[i] + ' people';
+    el.appendChild(bar);
+  }
+}
+
+function buildMuscleGrid() {
+  const el = document.getElementById('muscle-grid');
+  el.innerHTML = '';
+  muscles.forEach(m => {
+    const maxCount = muscles[0].count;
+    let cls = 'muscle-chip cool';
+    if (m.count >= 6) cls = 'muscle-chip hot';
+    else if (m.count >= 3) cls = 'muscle-chip warm';
+    el.innerHTML += `<div class="${cls}"><span class="muscle-count">${m.count}</span>${m.name}</div>`;
+  });
+}
+
+let selectedMuscle = null;
+function buildCheckinMuscles() {
+  const el = document.getElementById('checkin-muscles');
+  el.innerHTML = '';
+  muscles.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'muscle-chip cool';
+    div.innerHTML = `<span class="muscle-count">${m.icon}</span>${m.name}`;
+    div.onclick = () => selectMuscle(m, div);
+    el.appendChild(div);
+  });
+}
+
+function selectMuscle(m, div) {
+  selectedMuscle = m;
+  document.querySelectorAll('#checkin-muscles .muscle-chip').forEach(c => c.classList.remove('selected'));
+  div.classList.add('selected');
+  const btn = document.getElementById('do-checkin');
+  btn.disabled = false;
+  btn.textContent = 'Check in — ' + m.name + ' day';
+  showTrafficPreview(m);
+}
+
+function showTrafficPreview(m) {
+  const box = document.getElementById('traffic-preview');
+  const content = document.getElementById('preview-content');
+  const nowCount = hourData[currentHour - startHour];
+  const sameCount = muscles.filter(x => x.name === m.name)[0].count;
+  const conflict = sameCount >= 5 ? 'High demand — main equipment may have a wait.' : sameCount >= 3 ? 'Moderate demand. Should be fine.' : 'Low demand. Equipment is free.';
+  content.innerHTML = `
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;">Right now — ${nowCount} people in gym</div>
+    <div class="bar-wrap">
+      <div class="bar-label"><span>${m.name} stations occupied</span><span>${sameCount} people</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round((sameCount/10)*100)}%;background:#534AB7;"></div></div>
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-top:8px;">${conflict}</div>
+    <div class="suggest-box">Best time for ${m.name}: <strong>7–8pm today</strong> — predicted 14 people, ${m.name} mostly free.</div>
+  `;
+  box.style.display = 'block';
+}
+
+function doCheckin() {
+  const btn = document.getElementById('do-checkin');
+  btn.textContent = '✓ Checked in!';
+  btn.style.background = '#1D9E75';
+  btn.disabled = true;
+  document.getElementById('checkin-alert').textContent = 'You\'re checked in. Have a great ' + selectedMuscle.name + ' session!';
+}
+
+function showFuture(hoursAhead) {
+  const el = document.getElementById('future-traffic');
+  const targetHour = currentHour + hoursAhead;
+  const idx = targetHour - startHour;
+  const predicted = hourData[idx] || 10;
+  const level = predicted > 20 ? 'Busy' : predicted > 12 ? 'Moderate' : 'Quiet';
+  const color = predicted > 20 ? '#A32D2D' : predicted > 12 ? '#854F0B' : '#3B6D11';
+  const bg = predicted > 20 ? '#FCEBEB' : predicted > 12 ? '#FAEEDA' : '#EAF3DE';
+  el.innerHTML = `<div style="background:${bg};border-radius:var(--border-radius-md);padding:12px;font-size:13px;color:${color};">
+    <strong>${hoursAhead === 0 ? 'Right now' : 'In ' + hoursAhead + ' hour' + (hoursAhead > 1 ? 's' : '')}</strong> — ${predicted} people predicted. <strong>${level}</strong>.
+    ${predicted > 20 ? ' Consider going later for shorter waits.' : predicted <= 12 ? ' Great time — equipment will be available.' : ' Normal traffic, manageable.'}
+  </div>`;
+}
+
+function buildStreakDots() {
+  const el = document.getElementById('streak-dots');
+  const days = ['M','T','W','T','F','S','S'];
+  const done = [1,1,1,1,1,0,0];
+  el.innerHTML = '';
+  days.forEach((d,i) => {
+    const div = document.createElement('div');
+    div.className = 'streak-dot ' + (i === 5 ? 'today' : done[i] ? 'done' : 'miss');
+    div.textContent = d;
+    el.appendChild(div);
+  });
+}
+
+function buildDayBars() {
+  const el = document.getElementById('day-bars');
+  const days = [
+    {d:'Mon', v:41}, {d:'Tue', v:18}, {d:'Wed', v:34},
+    {d:'Thu', v:29}, {d:'Fri', v:47}, {d:'Sat', v:23}, {d:'Sun', v:12}
+  ];
+  const max = 47;
+  el.innerHTML = days.map(({d,v}) => `
+    <div class="bar-wrap">
+      <div class="bar-label"><span>${d}</span><span>~${v} avg</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v/max)*100)}%;background:${v>40?'#D85A30':v>25?'#534AB7':'#9FE1CB'};"></div></div>
+    </div>
+  `).join('');
+}
+
+function buildMuscleTrend() {
+  const el = document.getElementById('muscle-trend');
+  const trends = [
+    {m:'Chest / Push', pct:31, change:'+4%'},
+    {m:'Back / Pull', pct:24, change:'+1%'},
+    {m:'Legs', pct:19, change:'+7%'},
+    {m:'Shoulders', pct:13, change:'-2%'},
+    {m:'Arms', pct:8, change:'-1%'},
+    {m:'Core', pct:5, change:'+3%'},
+  ];
+  const colors = ['#534AB7','#1D9E75','#D85A30','#BA7517','#AFA9EC','#5DCAA5'];
+  el.innerHTML = trends.map(({m,pct,change},i) => `
+    <div class="trend-row">
+      <div>
+        <div class="trend-muscle">${m}</div>
+        <div style="font-size:11px;color:${change.startsWith('+')?'#3B6D11':'#A32D2D'}">${change} vs last week</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="trend-pct">${pct}%</div>
+        <div style="width:60px;height:4px;background:var(--color-background-secondary);border-radius:2px;margin-top:4px;">
+          <div style="width:${pct*2}%;height:100%;background:${colors[i]};border-radius:2px;max-width:100%;"></div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+buildHourBars();
+buildMuscleGrid();
+buildCheckinMuscles();
+buildStreakDots();
+buildDayBars();
+buildMuscleTrend();
+showFuture(0);
+
+setInterval(() => {
+  const el = document.getElementById('live-count');
+  const cur = parseInt(el.textContent);
+  const delta = Math.random() > 0.5 ? 1 : -1;
+  const next = Math.min(55, Math.max(10, cur + delta));
+  el.textContent = next;
+}, 4000);
+</script>
